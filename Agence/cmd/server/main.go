@@ -44,9 +44,14 @@ func main() {
 
 	authHandler := handlers.NewAuthHTTPHandler(authService)
 
+	annonceRepository := repositories.NewAnnonceRepository(db)
+	annonceService := services.NewAnnonceService(annonceRepository)
+	annonceHandler := handlers.NewAnnonceHTTPHandler(annonceService)
+
 	mux := http.NewServeMux()
 
 	routes.RegisterAuthRoutes(mux, authHandler)
+	routes.RegisterAnnonceRoutes(mux, annonceHandler)
 
 	mux.HandleFunc("GET /health", func(
 		w http.ResponseWriter,

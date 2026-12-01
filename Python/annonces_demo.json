@@ -1,0 +1,182 @@
+[
+    {
+        "reference": "DEMO-G5-001",
+        "titre": "Appartement T3 à Bordeaux",
+        "description": "Appartement de 108 m² situé à Bordeaux.",
+        "ville": "Bordeaux",
+        "code_postal": "33000",
+        "prix": 207689,
+        "surface": 108.0
+    },
+    {
+        "reference": "DEMO-G5-002",
+        "titre": "Appartement T5 à Mérignac",
+        "description": "Appartement de 139 m² situé à Mérignac.",
+        "ville": "Mérignac",
+        "code_postal": "33700",
+        "prix": 265380,
+        "surface": 139.0
+    },
+    {
+        "reference": "DEMO-G5-003",
+        "titre": "Appartement T3 à Pessac",
+        "description": "Appartement de 118 m² situé à Pessac.",
+        "ville": "Pessac",
+        "code_postal": "33600",
+        "prix": 399275,
+        "surface": 118.0
+    },
+    {
+        "reference": "DEMO-G5-004",
+        "titre": "Appartement T4 à Talence",
+        "description": "Appartement de 118 m² situé à Talence.",
+        "ville": "Talence",
+        "code_postal": "33400",
+        "prix": 443547,
+        "surface": 118.0
+    },
+    {
+        "reference": "DEMO-G5-005",
+        "titre": "Appartement T5 à Bègles",
+        "description": "Appartement de 122 m² situé à Bègles.",
+        "ville": "Bègles",
+        "code_postal": "33130",
+        "prix": 396963,
+        "surface": 122.0
+    },
+    {
+        "reference": "DEMO-G5-006",
+        "titre": "Appartement T2 à Le Bouscat",
+        "description": "Appartement de 91 m² situé à Le Bouscat.",
+        "ville": "Le Bouscat",
+        "code_postal": "33110",
+        "prix": 267956,
+        "surface": 91.0
+    },
+    {
+        "reference": "DEMO-G5-007",
+        "titre": "Appartement T4 à Cenon",
+        "description": "Appartement de 73 m² situé à Cenon.",
+        "ville": "Cenon",
+        "code_postal": "33150",
+        "prix": 336934,
+        "surface": 73.0
+    },
+    {
+        "reference": "DEMO-G5-008",
+        "titre": "Appartement T2 à Lormont",
+        "description": "Appartement de 101 m² situé à Lormont.",
+        "ville": "Lormont",
+        "code_postal": "33310",
+        "prix": 380099,
+        "surface": 101.0
+    },
+    {
+        "reference": "DEMO-G5-009",
+        "titre": "Appartement T5 à Floirac",
+        "description": "Appartement de 130 m² situé à Floirac.",
+        "ville": "Floirac",
+        "code_postal": "33270",
+        "prix": 438547,
+        "surface": 130.0
+    },
+    {
+        "reference": "DEMO-G5-010",
+        "titre": "Appartement T4 à Gradignan",
+        "description": "Appartement de 139 m² situé à Gradignan.",
+        "ville": "Gradignan",
+        "code_postal": "33170",
+        "prix": 267053,
+        "surface": 139.0
+    },
+    {
+        "reference": "DEMO-G5-011",
+        "titre": "Appartement T3 à Villenave-d'Ornon",
+        "description": "Appartement de 106 m² situé à Villenave-d'Ornon.",
+        "ville": "Villenave-d'Ornon",
+        "code_postal": "33140",
+        "prix": 520954,
+        "surface": 106.0
+    },
+    {
+        "reference": "DEMO-G5-012",
+        "titre": "Appartement T4 à Eysines",
+        "description": "Appartement de 50 m² situé à Eysines.",
+        "ville": "Eysines",
+        "code_postal": "33320",
+        "prix": 149370,
+        "surface": 50.0
+    },
+    {
+        "reference": "DEMO-G5-013",
+        "titre": "Appartement T3 à Bruges",
+        "description": "Appartement de 148 m² situé à Bruges.",
+        "ville": "Bruges",
+        "code_postal": "33520",
+        "prix": 269128,
+        "surface": 148.0
+    },
+    {
+        "reference": "DEMO-G5-014",
+        "titre": "Appartement T4 à Blanquefort",
+        "description": "Appartement de 149 m² situé à Blanquefort.",
+        "ville": "Blanquefort",
+        "code_postal": "33290",
+        "prix": 154722,
+        "surface": 149.0
+    },
+    {
+        "reference": "DEMO-G5-015",
+        "titre": "Appartement T4 à Saint-Médard-en-Jalles",
+        "description": "Appartement de 50 m² situé à Saint-Médard-en-Jalles.",
+        "ville": "Saint-Médard-en-Jalles",
+        "code_postal": "33160",
+        "prix": 462628,
+        "surface": 50.0
+    },
+    {
+        "reference": "DEMO-G5-016",
+        "titre": "Appartement T4 à Libourne",
+        "description": "Appartement de 133 m² situé à Libourne.",
+        "ville": "Libourne",
+        "code_postal": "33500",
+        "prix": 247233,
+        "surface": 133.0
+    },
+    {
+        "reference": "DEMO-G5-017",
+        "titre": "Appartement T4 à Arcachon",
+        "description": "Appartement de 75 m² situé à Arcachon.",
+        "ville": "Arcachon",
+        "code_postal": "33120",
+        "prix": 123341,
+        "surface": 75.0
+    },
+    {
+        "reference": "DEMO-G5-018",
+        "titre": "Appartement T4 à La Teste-de-Buch",
+        "description": "Appartement de 102 m² situé à La Teste-de-Buch.",
+        "ville": "La Teste-de-Buch",
+        "code_postal": "33260",
+        "prix": 465245,
+        "surface": 102.0
+    },
+    {
+        "reference": "DEMO-G5-019",
+        "titre": "Appartement T5 à Langon",
+        "description": "Appartement de 106 m² situé à Langon.",
+        "ville": "Langon",
+        "code_postal": "33210",
+        "prix": 326679,
+        "surface": 106.0
+    },
+    {
+        "reference": "DEMO-G5-020",
+        "titre": "Appartement T2 à Saint-André-de-Cubzac",
+        "description": "Appartement de 58 m² situé à Saint-André-de-Cubzac.",
+        "ville": "Saint-André-de-Cubzac",
+        "code_postal": "33240",
+        "prix": 480401,
+        "surface": 58.0
+    }
+]
