@@ -59,13 +59,6 @@ func (s *AnnonceService) CreateAnnonce(
 	return s.annonceRepository.CreateAnnonce(ctx, annonce)
 }
 
-func (s *AnnonceService) GetAnnonces(
-	ctx context.Context,
-) ([]models.Annonce, error) {
-
-	return s.annonceRepository.GetAnnonces(ctx)
-}
-
 func (s *AnnonceService) GetAnnonceByID(
 	ctx context.Context,
 	id bson.ObjectID,
@@ -151,4 +144,53 @@ func (s *AnnonceService) DeleteAnnonceByID(
 ) (bool, error) {
 
 	return s.annonceRepository.DeleteAnnonceByID(ctx, id)
+}
+
+func (s *AnnonceService) GetAnnoncesPaginated(
+	ctx context.Context,
+	page int64,
+	limit int64,
+	ville string,
+	prixMax int64,
+	surfaceMin float64,
+) ([]models.Annonce, error) {
+
+	if page < 1 {
+		return nil, fmt.Errorf(
+			"%w: la page doit être supérieure à 0",
+			ErrAnnonceInvalide,
+		)
+	}
+
+	if limit < 1 || limit > 100 {
+		return nil, fmt.Errorf(
+			"%w: la limite doit être comprise entre 1 et 100",
+			ErrAnnonceInvalide,
+		)
+	}
+
+	ville = strings.TrimSpace(ville)
+
+	if prixMax < 0 {
+		return nil, fmt.Errorf(
+			"%w: le prix maximum ne peut pas être négatif",
+			ErrAnnonceInvalide,
+		)
+	}
+
+	if surfaceMin < 0 {
+		return nil, fmt.Errorf(
+			"%w: la surface minimum ne peut pas être négative",
+			ErrAnnonceInvalide,
+		)
+	}
+
+	return s.annonceRepository.GetAnnoncesPaginated(
+		ctx,
+		page,
+		limit,
+		ville,
+		prixMax,
+		surfaceMin,
+	)
 }

@@ -2,10 +2,12 @@ package repositories
 
 import (
 	"context"
+	"regexp"
 
 	"example.com/Gironde_API_G5/models"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 // contient les méthodes pour interagir avec la collection "annonces" dans la base de données MongoDB.
@@ -32,25 +34,6 @@ func (r *AnnonceRepository) CreateAnnonce(
 ) error {
 	_, err := r.collection.InsertOne(ctx, annonce)
 	return err
-}
-
-func (r *AnnonceRepository) GetAnnonces(
-	ctx context.Context,
-) ([]models.Annonce, error) {
-
-	cursor, err := r.collection.Find(ctx, bson.D{})
-	if err != nil {
-		return nil, err
-	}
-	defer cursor.Close(ctx)
-
-	var annonces []models.Annonce
-
-	if err := cursor.All(ctx, &annonces); err != nil {
-		return nil, err
-	}
-
-	return annonces, nil
 }
 
 func (r *AnnonceRepository) GetAnnonceByID(
@@ -106,4 +89,62 @@ func (r *AnnonceRepository) DeleteAnnonceByID(
 	}
 
 	return result.DeletedCount > 0, nil
+}
+
+func (r *AnnonceRepository) GetAnnoncesPaginated(
+	ctx context.Context,
+	page int64,
+	limit int64,
+	ville string,
+	priMax int64,
+	surfaceMin float64,
+) ([]models.Annonce, error) {
+
+	skip := (page - 1) * limit
+
+	// Construire le filtre MongoDB
+	filtre := bson.M{}
+
+	if ville != "" {
+		filtre["ville"] = bson.M{
+			"$regex":   "^" + regexp.QuoteMeta(ville) + "$",
+			"$options": "i",
+		}
+	}
+
+	if priMax > 0 {
+		filtre["prix"] = bson.M{
+			"$lte": priMax,
+		}
+	}
+
+	if surfaceMin > 0 {
+		filtre["surface"] = bson.M{
+			"$gte": surfaceMin,
+		}
+	}
+
+	opts := options.Find().
+		SetSkip(skip).
+		SetLimit(limit).
+		SetSort(bson.D{{Key: "_id", Value: 1}})
+
+	cursor, err := r.collection.Find(
+		ctx,
+		filtre,
+		opts,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	var annonces []models.Annonce
+
+	if err := cursor.All(ctx, &annonces); err != nil {
+		return nil, err
+	}
+
+	return annonces, nil
 }

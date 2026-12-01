@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 
 	"example.com/Gironde_API_G5/models"
 	"example.com/Gironde_API_G5/services"
@@ -80,7 +81,90 @@ func (h *AnnonceHTTPHandler) GetAnnonces(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	annonces, err := h.annonceService.GetAnnonces(r.Context())
+	// 1. Valeurs par défaut
+	page := int64(1)
+	limit := int64(10)
+
+	// 2. Récupérer page depuis l'URL
+	if value := r.URL.Query().Get("page"); value != "" {
+		parsed, err := strconv.ParseInt(value, 10, 64)
+
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{
+				"success": false,
+				"message": "Paramètre page invalide",
+			})
+			return
+		}
+
+		page = parsed
+	}
+
+	// 3. Récupérer limit depuis l'URL
+	if value := r.URL.Query().Get("limit"); value != "" {
+		parsed, err := strconv.ParseInt(value, 10, 64)
+
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{
+				"success": false,
+				"message": "Paramètre limit invalide",
+			})
+			return
+		}
+
+		limit = parsed
+	}
+
+	ville := r.URL.Query().Get("ville")
+
+	prixMax := int64(0)
+
+	if value := r.URL.Query().Get("prix_max"); value != "" {
+		parsed, err := strconv.ParseInt(value, 10, 64)
+
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{
+				"success": false,
+				"message": "Paramètre prix_max invalide",
+			})
+			return
+		}
+
+		prixMax = parsed
+	}
+
+	surfaceMin := float64(0)
+
+	if value := r.URL.Query().Get("surface_min"); value != "" {
+		parsed, err := strconv.ParseFloat(value, 64)
+
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{
+				"success": false,
+				"message": "Paramètre surface_min invalide",
+			})
+			return
+		}
+
+		surfaceMin = parsed
+	}
+
+	annonces, err := h.annonceService.GetAnnoncesPaginated(
+		r.Context(),
+		page,
+		limit,
+		ville,
+		prixMax,
+		surfaceMin,
+	)
+
+	if errors.Is(err, services.ErrAnnonceInvalide) {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"success": false,
+			"message": err.Error(),
+		})
+		return
+	}
 
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]any{
@@ -90,6 +174,7 @@ func (h *AnnonceHTTPHandler) GetAnnonces(
 		return
 	}
 
+	// 5. Renvoyer une liste vide si aucun résultat
 	if annonces == nil {
 		annonces = []models.Annonce{}
 	}
