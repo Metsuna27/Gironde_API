@@ -34,8 +34,8 @@ pip install -r requirements.txt
 MONGODB_URI=mongodb://localhost:27018 python seed_demo_places.py
 ```
 
-Pour compléter les établissements scolaires et les gares depuis les API
-publiques, dans le même environnement Python :
+Pour compléter les établissements scolaires, les gares et les mairies depuis
+les API publiques, dans le même environnement Python :
 
 ```bash
 MONGODB_URI=mongodb://localhost:27018 python import_open_data.py
@@ -46,7 +46,7 @@ MONGODB_URI=mongodb://localhost:27018 python import_open_data.py
 Créer un fichier `.env` dans `Agence/` à partir de `.env.example`, puis un
 second fichier `.env` dans `Reseau/` à partir de son modèle. Les deux services
 peuvent utiliser le même cluster Atlas, mais avec deux bases distinctes :
-`gironde_agence` et `reseau_gironde`.
+`gironde_api` et `reseau_gironde`.
 
 Dans deux terminaux :
 
