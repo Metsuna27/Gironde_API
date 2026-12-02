@@ -1,0 +1,62 @@
+services:
+  mongo-agence:
+    image: mongo:8
+    container_name: gironde-mongo-agence
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_agence_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  mongo-reseau:
+    image: mongo:8
+    container_name: gironde-mongo-reseau
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_reseau_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  reseau:
+    build:
+      context: .
+      dockerfile: Reseau/Dockerfile
+    environment:
+      MONGODB_URI: mongodb://mongo-reseau:27017
+      RESEAU_MONGODB_DATABASE: reseau_gironde
+      RESEAU_GRPC_ADDR: 0.0.0.0:50052
+    depends_on:
+      mongo-reseau:
+        condition: service_healthy
+    ports:
+      - "50052:50052"
+
+  agence:
+    build:
+      context: .
+      dockerfile: Agence/Dockerfile
+    environment:
+      MONGODB_URI: mongodb://mongo-agence:27017
+      MONGODB_DATABASE: gironde_agence
+      API_PORT: "8080"
+      JWT_SECRET: changez-cette-cle-pour-la-soutenance
+      RESEAU_GRPC_ADDR: reseau:50052
+    depends_on:
+      mongo-agence:
+        condition: service_healthy
+      reseau:
+        condition: service_started
+    ports:
+      - "8080:8080"
+
+volumes:
+  mongo_agence_data:
+  mongo_reseau_data:

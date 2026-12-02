@@ -210,178 +210,188 @@ func detailAnnonce(
 	fmt.Println("Code postal :", annonce.CodePostal)
 	fmt.Printf("Prix : %d €\n", annonce.Prix)
 	fmt.Printf("Surface : %.2f m²\n", annonce.Surface)
+
+	fmt.Println()
+	fmt.Println("Lieux publics associés au code postal :")
+	if len(annonce.Lieux) == 0 {
+		fmt.Println("Aucun lieu importé pour ce code postal.")
+	} else {
+		for _, lieu := range annonce.Lieux {
+			fmt.Printf("- [%s] %s — %s, %s\n", lieu.Categorie, lieu.Titre, lieu.Rue, lieu.Ville)
+		}
+	}
 	fmt.Println("================================")
 
 	readInput(reader, "Appuyez sur Entrée pour revenir...")
 }
 
 func creerAnnonce(
-    client *api.Client,
-    reader *bufio.Reader,
+	client *api.Client,
+	reader *bufio.Reader,
 ) {
-    fmt.Println("\n===== CRÉER UNE ANNONCE =====")
+	fmt.Println("\n===== CRÉER UNE ANNONCE =====")
 
-    reference := readInput(reader, "Référence : ")
-    titre := readInput(reader, "Titre : ")
-    description := readInput(reader, "Description : ")
-    ville := readInput(reader, "Ville : ")
-    codePostal := readInput(reader, "Code postal : ")
+	reference := readInput(reader, "Référence : ")
+	titre := readInput(reader, "Titre : ")
+	description := readInput(reader, "Description : ")
+	ville := readInput(reader, "Ville : ")
+	codePostal := readInput(reader, "Code postal : ")
 
-    prixInput := readInput(reader, "Prix (€) : ")
-    surfaceInput := readInput(reader, "Surface (m²) : ")
+	prixInput := readInput(reader, "Prix (€) : ")
+	surfaceInput := readInput(reader, "Surface (m²) : ")
 
-    prix, err := strconv.ParseInt(prixInput, 10, 64)
+	prix, err := strconv.ParseInt(prixInput, 10, 64)
 
-    if err != nil || prix <= 0 {
-        fmt.Println("Erreur : prix invalide")
-        return
-    }
+	if err != nil || prix <= 0 {
+		fmt.Println("Erreur : prix invalide")
+		return
+	}
 
-    surfaceInput = strings.ReplaceAll(surfaceInput, ",", ".")
+	surfaceInput = strings.ReplaceAll(surfaceInput, ",", ".")
 
-    surface, err := strconv.ParseFloat(surfaceInput, 64)
+	surface, err := strconv.ParseFloat(surfaceInput, 64)
 
-    if err != nil || surface <= 0 ||
-        math.IsNaN(surface) || math.IsInf(surface, 0) {
-        fmt.Println("Erreur : surface invalide")
-        return
-    }
+	if err != nil || surface <= 0 ||
+		math.IsNaN(surface) || math.IsInf(surface, 0) {
+		fmt.Println("Erreur : surface invalide")
+		return
+	}
 
-    if strings.TrimSpace(titre) == "" ||
-        strings.TrimSpace(ville) == "" {
-        fmt.Println("Erreur : titre et ville obligatoires")
-        return
-    }
+	if strings.TrimSpace(titre) == "" ||
+		strings.TrimSpace(ville) == "" {
+		fmt.Println("Erreur : titre et ville obligatoires")
+		return
+	}
 
-    annonce := api.AnnonceCreate{
-        Reference:   reference,
-        Titre:       titre,
-        Description: description,
-        Ville:       ville,
-        CodePostal:  codePostal,
-        Prix:        prix,
-        Surface:     surface,
-    }
+	annonce := api.AnnonceCreate{
+		Reference:   reference,
+		Titre:       titre,
+		Description: description,
+		Ville:       ville,
+		CodePostal:  codePostal,
+		Prix:        prix,
+		Surface:     surface,
+	}
 
-    resultat, err := client.CreateAnnonce(annonce)
+	resultat, err := client.CreateAnnonce(annonce)
 
-    if err != nil {
-        fmt.Println("Erreur lors de la création :", err)
-        return
-    }
+	if err != nil {
+		fmt.Println("Erreur lors de la création :", err)
+		return
+	}
 
-    fmt.Println("\nAnnonce créée avec succès !")
-    fmt.Println("ID :", resultat.ID.Hex())
-    fmt.Println("Titre :", resultat.Titre)
-    fmt.Println("Ville :", resultat.Ville)
+	fmt.Println("\nAnnonce créée avec succès !")
+	fmt.Println("ID :", resultat.ID.Hex())
+	fmt.Println("Titre :", resultat.Titre)
+	fmt.Println("Ville :", resultat.Ville)
 }
 
 func modifierAnnonce(client *api.Client, reader *bufio.Reader) {
-    fmt.Println("\n===== MODIFIER UNE ANNONCE =====")
+	fmt.Println("\n===== MODIFIER UNE ANNONCE =====")
 
-    id := readInput(reader, "ID de l'annonce : ")
+	id := readInput(reader, "ID de l'annonce : ")
 
-    if strings.TrimSpace(id) == "" {
-        fmt.Println("ID obligatoire")
-        return
-    }
+	if strings.TrimSpace(id) == "" {
+		fmt.Println("ID obligatoire")
+		return
+	}
 
-    titre := readInput(reader, "Nouveau titre (Entrée pour conserver) : ")
-    prixInput := readInput(reader, "Nouveau prix (Entrée pour conserver) : ")
-    surfaceInput := readInput(reader, "Nouvelle surface (Entrée pour conserver) : ")
-    description := readInput(reader, "Nouvelle description (Entrée pour conserver) : ")
-    ville := readInput(reader, "Nouvelle ville (Entrée pour conserver) : ")
-    codePostal := readInput(reader, "Nouveau code postal (Entrée pour conserver) : ")
+	titre := readInput(reader, "Nouveau titre (Entrée pour conserver) : ")
+	prixInput := readInput(reader, "Nouveau prix (Entrée pour conserver) : ")
+	surfaceInput := readInput(reader, "Nouvelle surface (Entrée pour conserver) : ")
+	description := readInput(reader, "Nouvelle description (Entrée pour conserver) : ")
+	ville := readInput(reader, "Nouvelle ville (Entrée pour conserver) : ")
+	codePostal := readInput(reader, "Nouveau code postal (Entrée pour conserver) : ")
 
-    modifications := api.AnnonceUpdate{}
+	modifications := api.AnnonceUpdate{}
 
-    if description != "" {
-        modifications.Description = &description
-    }
+	if description != "" {
+		modifications.Description = &description
+	}
 
-    if ville != "" {
-        modifications.Ville = &ville
-    }
+	if ville != "" {
+		modifications.Ville = &ville
+	}
 
-    if codePostal != "" {
-        modifications.CodePostal = &codePostal
-    }
+	if codePostal != "" {
+		modifications.CodePostal = &codePostal
+	}
 
-    if titre != "" {
-        modifications.Titre = &titre
-    }
+	if titre != "" {
+		modifications.Titre = &titre
+	}
 
-    if prixInput != "" {
-        prix, err := strconv.ParseInt(prixInput, 10, 64)
+	if prixInput != "" {
+		prix, err := strconv.ParseInt(prixInput, 10, 64)
 
-        if err != nil || prix <= 0 {
-            fmt.Println("Prix invalide")
-            return
-        }
+		if err != nil || prix <= 0 {
+			fmt.Println("Prix invalide")
+			return
+		}
 
-        modifications.Prix = &prix
-    }
+		modifications.Prix = &prix
+	}
 
-    if surfaceInput != "" {
-        surfaceInput = strings.ReplaceAll(surfaceInput, ",", ".")
+	if surfaceInput != "" {
+		surfaceInput = strings.ReplaceAll(surfaceInput, ",", ".")
 
-        surface, err := strconv.ParseFloat(surfaceInput, 64)
+		surface, err := strconv.ParseFloat(surfaceInput, 64)
 
-        if err != nil || surface <= 0 ||
-            math.IsNaN(surface) || math.IsInf(surface, 0) {
-            fmt.Println("Surface invalide")
-            return
-        }
+		if err != nil || surface <= 0 ||
+			math.IsNaN(surface) || math.IsInf(surface, 0) {
+			fmt.Println("Surface invalide")
+			return
+		}
 
-        modifications.Surface = &surface
-    }
+		modifications.Surface = &surface
+	}
 
-    if modifications.Titre == nil &&
-        modifications.Prix == nil &&
-        modifications.Surface == nil &&
-        modifications.Description == nil &&
-        modifications.Ville == nil &&
-        modifications.CodePostal == nil {
-        fmt.Println("Aucune modification demandée")
-        return
-    }
+	if modifications.Titre == nil &&
+		modifications.Prix == nil &&
+		modifications.Surface == nil &&
+		modifications.Description == nil &&
+		modifications.Ville == nil &&
+		modifications.CodePostal == nil {
+		fmt.Println("Aucune modification demandée")
+		return
+	}
 
-    err := client.UpdateAnnonce(id, modifications)
+	err := client.UpdateAnnonce(id, modifications)
 
-    if err != nil {
-        fmt.Println("Erreur :", err)
-        return
-    }
+	if err != nil {
+		fmt.Println("Erreur :", err)
+		return
+	}
 
-    fmt.Println("Annonce modifiée avec succès !")
+	fmt.Println("Annonce modifiée avec succès !")
 }
 
 func supprimerAnnonce(client *api.Client, reader *bufio.Reader) {
-    fmt.Println("\n===== SUPPRIMER UNE ANNONCE =====")
+	fmt.Println("\n===== SUPPRIMER UNE ANNONCE =====")
 
-    id := readInput(reader, "ID de l'annonce : ")
+	id := readInput(reader, "ID de l'annonce : ")
 
-    if strings.TrimSpace(id) == "" {
-        fmt.Println("ID obligatoire")
-        return
-    }
+	if strings.TrimSpace(id) == "" {
+		fmt.Println("ID obligatoire")
+		return
+	}
 
-    confirmation := readInput(
-        reader,
-        "Tapez SUPPRIMER pour confirmer : ",
-    )
+	confirmation := readInput(
+		reader,
+		"Tapez SUPPRIMER pour confirmer : ",
+	)
 
-    if confirmation != "SUPPRIMER" {
-        fmt.Println("Suppression annulée")
-        return
-    }
+	if confirmation != "SUPPRIMER" {
+		fmt.Println("Suppression annulée")
+		return
+	}
 
-    err := client.DeleteAnnonce(id)
+	err := client.DeleteAnnonce(id)
 
-    if err != nil {
-        fmt.Println("Erreur lors de la suppression :", err)
-        return
-    }
+	if err != nil {
+		fmt.Println("Erreur lors de la suppression :", err)
+		return
+	}
 
-    fmt.Println("Annonce supprimée avec succès !")
+	fmt.Println("Annonce supprimée avec succès !")
 }

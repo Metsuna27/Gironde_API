@@ -14,13 +14,16 @@ import (
 
 type AnnonceHTTPHandler struct {
 	annonceService *services.AnnonceService
+	reseauClient   *services.ReseauClient
 }
 
 func NewAnnonceHTTPHandler(
 	annonceService *services.AnnonceService,
+	reseauClient *services.ReseauClient,
 ) *AnnonceHTTPHandler {
 	return &AnnonceHTTPHandler{
 		annonceService: annonceService,
+		reseauClient:   reseauClient,
 	}
 }
 
@@ -222,7 +225,19 @@ func (h *AnnonceHTTPHandler) GetAnnonceByID(
 		return
 	}
 
-	// Renvoyer l'annonce trouvée
+	// Le détail d'une annonce est enrichi avec les lieux publics du Réseau.
+	places, err := h.reseauClient.GetPlacesByPostalCode(r.Context(), annonce.CodePostal)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]any{
+			"success": false,
+			"message": "Le serveur Réseau est indisponible",
+		})
+		return
+	}
+
+	annonce.Lieux = places
+
+	// Renvoyer l'annonce trouvée et les lieux obtenus via gRPC.
 	writeJSON(w, http.StatusOK, annonce)
 }
 

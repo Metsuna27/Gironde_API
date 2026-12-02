@@ -46,7 +46,19 @@ func main() {
 
 	annonceRepository := repositories.NewAnnonceRepository(db)
 	annonceService := services.NewAnnonceService(annonceRepository)
-	annonceHandler := handlers.NewAnnonceHTTPHandler(annonceService)
+
+	reseauAddress := os.Getenv("RESEAU_GRPC_ADDR")
+	if reseauAddress == "" {
+		reseauAddress = "127.0.0.1:50052"
+	}
+
+	reseauClient, err := services.NewReseauClient(reseauAddress)
+	if err != nil {
+		log.Fatal("Connexion au serveur Réseau: ", err)
+	}
+	defer reseauClient.Close()
+
+	annonceHandler := handlers.NewAnnonceHTTPHandler(annonceService, reseauClient)
 
 	mux := http.NewServeMux()
 

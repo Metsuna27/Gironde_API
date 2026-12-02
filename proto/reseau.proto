@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package reseau;
+
+option go_package = "example.com/Gironde_API_G5/reseau/pb;reseaupb";
+
+// Le serveur Réseau expose les lieux publics associés à un code postal.
+service PlaceService {
+  rpc GetPlacesByPostalCode(GetPlacesRequest) returns (GetPlacesResponse);
+}
+
+message GetPlacesRequest {
+  string code_postal = 1;
+}
+
+message GetPlacesResponse {
+  repeated Place places = 1;
+}
+
+message Place {
+  string id = 1;
+  string titre = 2;
+  string categorie = 3;
+  string rue = 4;
+  string code_postal = 5;
+  string ville = 6;
+  string departement = 7;
+  double longitude = 8;
+  double latitude = 9;
+}
