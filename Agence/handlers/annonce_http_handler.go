@@ -225,7 +225,6 @@ func (h *AnnonceHTTPHandler) GetAnnonceByID(
 		return
 	}
 
-	// Le détail d'une annonce est enrichi avec les lieux publics du Réseau.
 	places, err := h.reseauClient.GetPlacesByPostalCode(r.Context(), annonce.CodePostal)
 	if err != nil {
 		writeJSON(w, http.StatusBadGateway, map[string]any{
@@ -237,7 +236,6 @@ func (h *AnnonceHTTPHandler) GetAnnonceByID(
 
 	annonce.Lieux = places
 
-	// Renvoyer l'annonce trouvée et les lieux obtenus via gRPC.
 	writeJSON(w, http.StatusOK, annonce)
 }
 

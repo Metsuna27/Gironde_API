@@ -4,7 +4,6 @@ package reseau;
 
 option go_package = "example.com/Gironde_API_G5/reseau/pb;reseaupb";
 
-// Le serveur Réseau expose les lieux publics associés à un code postal.
 service PlaceService {
   rpc GetPlacesByPostalCode(GetPlacesRequest) returns (GetPlacesResponse);
 }

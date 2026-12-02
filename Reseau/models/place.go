@@ -2,7 +2,6 @@ package models
 
 import "go.mongodb.org/mongo-driver/v2/bson"
 
-// Place est une donnée publique importée pour la Gironde, jamais une annonce.
 type Place struct {
 	ID          bson.ObjectID `bson:"_id,omitempty" json:"id"`
 	Titre       string        `bson:"titre" json:"titre"`

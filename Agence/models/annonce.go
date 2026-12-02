@@ -29,8 +29,6 @@ type AnnonceUpdate struct {
 	Surface     *float64 `json:"surface"`
 }
 
-// Place est une information publique fournie par le serveur Réseau via gRPC.
-// Elle ne fait pas partie de la collection MongoDB des annonces.
 type Place struct {
 	ID          string  `json:"id"`
 	Titre       string  `json:"titre"`
