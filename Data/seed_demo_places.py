@@ -1,9 +1,3 @@
-"""Charge des lieux publics réalistes de Gironde dans la base Réseau.
-
-Ce jeu reproductible sert à la démonstration gRPC. Les scripts de récupération
-Open Data pourront ensuite remplacer ou compléter ces données.
-"""
-
 import os
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path

@@ -1,15 +1,4 @@
-"""Importe les établissements scolaires et les gares publics de Gironde.
-
-Sources officielles :
-- Annuaire de l'éducation nationale (API Opendatasoft)
-- Gares de voyageurs SNCF (API Opendatasoft)
-- Géocodage inverse de l'API Adresse pour compléter les gares
-
-Les mairies et les catégories manquantes peuvent être chargées pour la
-démonstration avec seed_demo_places.py. Chaque document est normalisé dans la
-collection `places` attendue par le serveur gRPC.
-"""
-
+import json
 import os
 import time
 import unicodedata
@@ -24,6 +13,7 @@ from pymongo import MongoClient
 EDUCATION_URL = "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-annuaire-education/records"
 STATIONS_URL = "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/gares-de-voyageurs/records"
 REVERSE_GEOCODE_URL = "https://api-adresse.data.gouv.fr/reverse/"
+TOWN_HALLS_URL = "https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records"
 DEPARTMENT = "33"
 
 
@@ -48,6 +38,15 @@ def category_from_school(record: dict) -> str | None:
 def rounded(value: float | None) -> float:
     value = value or 0
     return float(Decimal(str(value)).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP))
+
+
+def as_float(value: object) -> float | None:
+    if value in (None, ""):
+        return None
+    try:
+        return float(str(value).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
 
 
 def fetch_all(url: str, params: dict | None = None) -> list[dict]:
@@ -129,6 +128,49 @@ def import_stations(collection) -> int:
     return count
 
 
+def first_address(record: dict) -> dict | None:
+    addresses = record.get("adresse") or []
+    if isinstance(addresses, str):
+        try:
+            addresses = json.loads(addresses)
+        except json.JSONDecodeError:
+            return None
+    if isinstance(addresses, dict):
+        return addresses
+    if isinstance(addresses, list) and addresses:
+        return addresses[0]
+    return None
+
+
+def import_town_halls(collection) -> int:
+    records = fetch_all(
+        TOWN_HALLS_URL,
+        {"where": "pivot='mairie' AND startswith(code_insee_commune, '33')"},
+    )
+    count = 0
+    for record in records:
+        address = first_address(record)
+        if not address:
+            continue
+        postal_code = str(address.get("code_postal") or "")
+        longitude = as_float(address.get("longitude"))
+        latitude = as_float(address.get("latitude"))
+        source_id = record.get("id") or record.get("identifiant")
+        if not postal_code or longitude is None or latitude is None or not source_id:
+            continue
+        upsert(collection, f"dila:{source_id}", {
+            "titre": record.get("nom") or "Mairie sans nom",
+            "categorie": "mairie",
+            "rue": address.get("numero_voie") or address.get("service_distribution") or "",
+            "code_postal": postal_code,
+            "ville": address.get("nom_commune") or "",
+            "departement": DEPARTMENT,
+            "position": {"lon": rounded(longitude), "lat": rounded(latitude)},
+        })
+        count += 1
+    return count
+
+
 def main() -> None:
     load_dotenv(Path(__file__).with_name(".env"))
     uri = os.environ.get("MONGODB_URI")
@@ -142,8 +184,9 @@ def main() -> None:
 
     schools = import_education(collection)
     stations = import_stations(collection)
+    town_halls = import_town_halls(collection)
     collection.create_index([("code_postal", 1), ("categorie", 1), ("titre", 1)])
-    print(f"Import terminé : {schools} établissements et {stations} gares.")
+    print(f"Import terminé : {schools} établissements, {stations} gares et {town_halls} mairies.")
 
 
 if __name__ == "__main__":
