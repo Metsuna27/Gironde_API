@@ -80,3 +80,64 @@ func (c *Client) GetAnnonceByID(
 
 	return &annonce, nil
 }
+
+type AnnonceCreate struct {
+    Reference   string  `json:"reference"`
+    Titre       string  `json:"titre"`
+    Description string  `json:"description"`
+    Ville       string  `json:"ville"`
+    CodePostal  string  `json:"code_postal"`
+    Prix        int64   `json:"prix"`
+    Surface     float64 `json:"surface"`
+}
+
+func (c *Client) CreateAnnonce(
+    annonce AnnonceCreate,
+) (*models.Annonce, error) {
+
+    var resultat models.Annonce
+
+    err := c.Request(
+        http.MethodPost,
+        "/api/annonces",
+        annonce,
+        &resultat,
+    )
+
+    if err != nil {
+        return nil, err
+    }
+
+    return &resultat, nil
+}
+
+type AnnonceUpdate struct {
+    Titre   *string  `json:"titre,omitempty"`
+    Prix    *int64   `json:"prix,omitempty"`
+    Surface *float64 `json:"surface,omitempty"`
+    Description *string `json:"description,omitempty"`
+    CodePostal *string `json:"code_postal,omitempty"`
+    Ville *string `json:"ville,omitempty"`
+}
+
+func (c *Client) UpdateAnnonce(
+    id string,
+    modifications AnnonceUpdate,
+) error {
+
+    return c.Request(
+        http.MethodPatch,
+        "/api/annonces/"+id,
+        modifications,
+        nil,
+    )
+}
+
+func (c *Client) DeleteAnnonce(id string) error {
+    return c.Request(
+        http.MethodDelete,
+        "/api/annonces/"+id,
+        nil,
+        nil,
+    )
+}

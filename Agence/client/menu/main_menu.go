@@ -259,10 +259,13 @@ func adminMenu(
 		fmt.Println("1. Consulter les annonces")
 		fmt.Println("2. Rechercher une annonce")
 		fmt.Println("3. Détail d'une annonce")
-		fmt.Println("4. Importer des annonces JSON")
-		fmt.Println("5. Exporter les annonces JSON")
-		fmt.Println("6. Mon profil")
-		fmt.Println("7. Se déconnecter")
+		fmt.Println("4. Créer une annonce")
+		fmt.Println("5. Modifier une annonce")
+		fmt.Println("6. Supprimer une annonce")
+		fmt.Println("7. Importer des annonces JSON")
+		fmt.Println("8. Exporter les annonces JSON")
+		fmt.Println("9. Mon profil")
+		fmt.Println("10. Se déconnecter")
 
 		switch readInput(reader, "Votre choix : ") {
 
@@ -276,15 +279,24 @@ func adminMenu(
 			detailAnnonce(client, reader)
 
 		case "4":
-			fmt.Println("Importation JSON en développement")
+			creerAnnonce(client, reader)
 
 		case "5":
-			fmt.Println("Exportation JSON en développement")
-
+			modifierAnnonce(client, reader)
+		
 		case "6":
-			showProfile(client)
+			supprimerAnnonce(client, reader)
 
 		case "7":
+			fmt.Println("Importation JSON en développement")
+
+		case "8":
+			fmt.Println("Exportation JSON en développement")
+
+		case "9":
+			showProfile(client)
+
+		case "10":
 			client.Logout()
 			fmt.Println("Déconnexion réussie")
 			return
