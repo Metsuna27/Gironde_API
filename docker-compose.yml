@@ -47,6 +47,7 @@ services:
       MONGODB_URI: mongodb://mongo-agence:27017
       MONGODB_DATABASE: gironde_api
       API_PORT: "8080"
+      API_HOST: 0.0.0.0
       JWT_SECRET: changez-cette-cle-pour-la-soutenance
       RESEAU_GRPC_ADDR: reseau:50052
     depends_on:

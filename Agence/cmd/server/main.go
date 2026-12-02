@@ -80,8 +80,14 @@ func main() {
 		port = "8080"
 	}
 
+	host := os.Getenv("API_HOST")
+
+	if host == "" {
+		host = "127.0.0.1"
+	}
+
 	server := &http.Server{
-		Addr:              "127.0.0.1:" + port,
+		Addr:              host + ":" + port,
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
