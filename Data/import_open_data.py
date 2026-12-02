@@ -14,8 +14,10 @@ import os
 import time
 import unicodedata
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 
 import requests
+from dotenv import load_dotenv
 from pymongo import MongoClient
 
 
@@ -128,6 +130,7 @@ def import_stations(collection) -> int:
 
 
 def main() -> None:
+    load_dotenv(Path(__file__).with_name(".env"))
     uri = os.environ.get("MONGODB_URI")
     if not uri:
         raise SystemExit("MONGODB_URI manquant")

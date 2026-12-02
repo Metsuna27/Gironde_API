@@ -6,7 +6,9 @@ Open Data pourront ensuite remplacer ou compléter ces données.
 
 import os
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 
+from dotenv import load_dotenv
 from pymongo import MongoClient
 
 
@@ -44,6 +46,7 @@ def rounded(value: float) -> float:
 
 
 def main() -> None:
+    load_dotenv(Path(__file__).with_name(".env"))
     uri = os.environ.get("MONGODB_URI")
     if not uri:
         raise SystemExit("MONGODB_URI manquant")
