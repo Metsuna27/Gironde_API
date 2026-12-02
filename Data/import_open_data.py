@@ -145,7 +145,7 @@ def first_address(record: dict) -> dict | None:
 def import_town_halls(collection) -> int:
     records = fetch_all(
         TOWN_HALLS_URL,
-        {"where": "pivot='mairie' AND startswith(code_insee_commune, '33')"},
+        {"where": 'pivot LIKE "mairie" AND startswith(code_insee_commune, "33")'},
     )
     count = 0
     for record in records:
