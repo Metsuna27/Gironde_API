@@ -1,6 +1,111 @@
 # Richnou Immo — Groupe 5, Gironde
 
-Le projet sépare les données propres à l'agence (utilisateurs et annonces) des
+Présentation du projet
+Richnou Immo est une application de gestion d'annonces immobilières permettant de consulter, rechercher, créer, modifier et supprimer des annonces.
+
+Le projet permet également d'enrichir les annonces immobilières avec des informations publiques associées à leur code postal : écoles, collèges, lycées, mairies et gares du département de la Gironde (33).
+
+L'application distingue deux types d'utilisateurs : les administrateurs et les vendeurs.
+
+# Architecture
+   Gironde_API_G5/
+   ├── Agence/
+   │   ├── client/
+   │   ├── cmd/
+   │   ├── database/
+   │   ├── dto/
+   │   ├── handlers/
+   │   ├── middleware/
+   │   ├── models/
+   │   ├── repositories/
+   │   ├── routes/
+   │   ├── services/
+   │   └── Dockerfile
+   ├── Reseau/
+   │   ├── cmd/
+   │   ├── database/
+   │   ├── models/
+   │   ├── repositories/
+   │   ├── server/
+   │   └── Dockerfile
+   ├── Data/
+   ├── proto/
+   ├── .env.example
+   ├── .dockerignore
+   ├── .gitignore
+   ├── docker-compose.yml
+   └── READme.md
+
+# Technologies utilisées
+   -Go
+   -API REST
+   -gRPC
+   -Protocol Buffers
+   -MongoDB
+   -MongoDB Atlas
+   -JWT
+   -bcrypt
+   -Python
+   -Docker
+   -Docker Compose
+   -Git et GitHub
+
+# Installation du projet
+   Cloner le dépôt GitHub :
+
+   git clone https://github.com/Metsuna27/Gironde_API.git
+   cd Gironde_API
+
+   Configuration JWT
+
+   Créer un fichier .env à la racine du projet à partir du fichier .env.example.
+
+   Sous Windows PowerShell :
+
+   Copy-Item .env.example .env
+
+   Sous Linux ou macOS :
+
+   cp .env.example .env
+
+   Renseigner une clé secrète suffisamment longue et aléatoire :
+
+   JWT_SECRET=VOTRE_CLE_SECRETE
+
+
+# Démarrage des services
+   ## Depuis la racine du projet :
+
+   docker compose up --build -d
+
+   ## Vérifier les conteneurs :
+
+   docker compose ps
+
+
+# Création du premier administrateur
+   cd Agence
+
+   if (-not (Test-Path .env)) {
+      Copy-Item .env.example .env
+   }
+
+   $env:MONGODB_URI="mongodb://127.0.0.1:27017"
+   $env:MONGODB_DATABASE="gironde_api"
+
+   go run ./cmd/create-admin
+
+   Remove-Item Env:MONGODB_URI
+   Remove-Item Env:MONGODB_DATABASE
+
+# Lancement du client CLI
+
+   Depuis le dossier Agence :
+   go run ./cmd/client
+
+
+
+# Le projet sépare les données propres à l'agence (utilisateurs et annonces) des
 données publiques de Gironde (écoles, collèges, lycées, mairies et gares).
 
 ```text
@@ -61,10 +166,21 @@ Puis lancer le client terminal :
 cd Agence && go run ./cmd/client
 ```
 
-## Démonstration attendue
+# Arrêt et redémarrage du projet
+   ## Arrêter les services :
+      docker compose down
 
-1. Charger des lieux dans `reseau_gironde.places`.
-2. Créer ou importer une annonce avec un code postal existant, par exemple `33000`.
-3. Ouvrir le détail de l'annonce depuis le CLI ou `GET /api/annonces/{id}`.
-4. L'Agence appelle `PlaceService.GetPlacesByPostalCode` et ajoute les lieux
-   publics à la réponse JSON sous la clé `lieux`.
+   ## Redémarrer les services :
+      docker compose up -d
+
+
+
+# Compilation et tests
+
+   ## Depuis le dossier Agence :
+   go build ./...
+   go test ./...
+
+   ## Depuis le dossier Reseau :
+   go build ./...
+   go test ./...
