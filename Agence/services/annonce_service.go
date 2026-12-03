@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"example.com/Gironde_API_G5/repositories"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 )
 
 var ErrAnnonceInvalide = errors.New("annonce invalide")
@@ -19,9 +21,6 @@ type AnnonceService struct {
 	annonceRepository *repositories.AnnonceRepository
 }
 
-// constructeur qui permet de créer une nouvelle instance de AnnonceService.
-// annonceRepository : instance de AnnonceRepository.
-// retourne une instance de AnnonceService.
 func NewAnnonceService(
 	annonceRepository *repositories.AnnonceRepository,
 ) *AnnonceService {
@@ -30,10 +29,6 @@ func NewAnnonceService(
 	}
 }
 
-// méthode pour créer une nouvelle annonce.
-// ctx : contexte d'exécution.
-// annonce : instance de models.Annonce à créer.
-// retourne une erreur si la création échoue.
 func (s *AnnonceService) CreateAnnonce(
 	ctx context.Context,
 	annonce *models.Annonce,
@@ -193,4 +188,144 @@ func (s *AnnonceService) GetAnnoncesPaginated(
 		prixMax,
 		surfaceMin,
 	)
+}
+
+func (s *AnnonceService) ExportAnnonces(
+	ctx context.Context,
+) ([]models.AnnonceJSON, error) {
+
+	annonces, err := s.annonceRepository.GetAllAnnonces(ctx)
+
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]models.AnnonceJSON, 0, len(annonces))
+
+	for _, annonce := range annonces {
+
+		result = append(result, models.AnnonceJSON{
+			Reference:   annonce.Reference,
+			Titre:       annonce.Titre,
+			Description: annonce.Description,
+			Ville:       annonce.Ville,
+			CodePostal:  annonce.CodePostal,
+			Prix:        annonce.Prix,
+			Surface:     annonce.Surface,
+		})
+	}
+
+	return result, nil
+}
+
+func (s *AnnonceService) ImportAnnonces(
+	ctx context.Context,
+	annonces []models.AnnonceJSON,
+) (*models.ImportResult, error) {
+
+	result := &models.ImportResult{
+		Total:  len(annonces),
+		Errors: []string{},
+	}
+
+	if len(annonces) == 0 {
+		return nil, fmt.Errorf(
+			"%w: aucune annonce à importer",
+			ErrAnnonceInvalide,
+		)
+	}
+
+	for index, item := range annonces {
+
+		if err := ctx.Err(); err != nil {
+			return result, err
+		}
+
+		reference := strings.TrimSpace(item.Reference)
+		titre := strings.TrimSpace(item.Titre)
+		ville := strings.TrimSpace(item.Ville)
+		codePostal := strings.TrimSpace(item.CodePostal)
+
+		if reference == "" ||
+			titre == "" ||
+			ville == "" ||
+			codePostal == "" ||
+			item.Prix <= 0 ||
+			item.Surface <= 0 ||
+			math.IsNaN(item.Surface) ||
+			math.IsInf(item.Surface, 0) {
+
+			result.Failed++
+
+			result.Errors = append(
+				result.Errors,
+				fmt.Sprintf(
+					"Annonce %d : informations invalides",
+					index+1,
+				),
+			)
+
+			continue
+		}
+
+		exists, err := s.annonceRepository.ExistsByReference(
+			ctx,
+			reference,
+		)
+
+		if err != nil {
+			result.Failed++
+
+			result.Errors = append(
+				result.Errors,
+				fmt.Sprintf(
+					"Annonce %d : vérification impossible",
+					index+1,
+				),
+			)
+
+			continue
+		}
+
+		if exists {
+			result.Skipped++
+			continue
+		}
+
+		annonce := &models.Annonce{
+			Reference:   reference,
+			Titre:       titre,
+			Description: strings.TrimSpace(item.Description),
+			Ville:       ville,
+			CodePostal:  codePostal,
+			Prix:        item.Prix,
+			Surface:     item.Surface,
+		}
+
+		err = s.CreateAnnonce(ctx, annonce)
+
+		if mongo.IsDuplicateKeyError(err) {
+			result.Skipped++
+			continue
+		}
+
+		if err != nil {
+			result.Failed++
+
+			result.Errors = append(
+				result.Errors,
+				fmt.Sprintf(
+					"Annonce %d (%s) : création impossible",
+					index+1,
+					reference,
+				),
+			)
+
+			continue
+		}
+
+		result.Imported++
+	}
+
+	return result, nil
 }

@@ -2,8 +2,11 @@ package menu
 
 import (
 	"bufio"
+	"encoding/json"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -394,4 +397,194 @@ func supprimerAnnonce(client *api.Client, reader *bufio.Reader) {
 	}
 
 	fmt.Println("Annonce supprimée avec succès !")
+}
+
+func importerAnnoncesJSON(
+	client *api.Client,
+	reader *bufio.Reader,
+) {
+
+	fmt.Println("\n===== IMPORTATION JSON =====")
+
+	chemin := readInput(reader, "Chemin du fichier JSON : ")
+	chemin = strings.Trim(chemin, "\"")
+
+	if chemin == "" {
+		fmt.Println("Erreur : chemin obligatoire")
+		return
+	}
+
+	// Vérifier le fichier
+	info, err := os.Stat(chemin)
+
+	if err != nil {
+		fmt.Println("Erreur :", err)
+		return
+	}
+
+	if info.IsDir() {
+		fmt.Println("Erreur : le chemin désigne un dossier")
+		return
+	}
+
+	if info.Size() > 10*1024*1024 {
+		fmt.Println("Erreur : fichier supérieur à 10 Mio")
+		return
+	}
+
+	// Lire le fichier JSON
+	data, err := os.ReadFile(chemin)
+
+	if err != nil {
+		fmt.Println("Impossible de lire le fichier :", err)
+		return
+	}
+
+	// Vérifier la syntaxe JSON
+	if !json.Valid(data) {
+		fmt.Println("Erreur : fichier JSON invalide")
+		return
+	}
+
+	// Demander une confirmation
+	confirmation := strings.ToUpper(
+		readInput(reader, "Confirmer l'importation (O/N) : "),
+	)
+
+	if confirmation != "O" {
+		fmt.Println("Importation annulée")
+		return
+	}
+
+	fmt.Println("Importation en cours...")
+
+	// Envoyer les annonces à l'API
+	result, err := client.ImportAnnonces(
+		json.RawMessage(data),
+	)
+
+	if err != nil {
+		fmt.Println("Erreur lors de l'importation :", err)
+		return
+	}
+
+	// Afficher le bilan
+	fmt.Println("\n================================")
+	fmt.Println("      BILAN DE L'IMPORTATION")
+	fmt.Println("================================")
+
+	fmt.Println("Total :", result.Total)
+	fmt.Println("Annonces importées :", result.Imported)
+	fmt.Println("Doublons ignorés :", result.Skipped)
+	fmt.Println("Annonces en échec :", result.Failed)
+
+	if len(result.Errors) > 0 {
+
+		fmt.Println("\nDétail des erreurs :")
+
+		for _, message := range result.Errors {
+			fmt.Println("-", message)
+		}
+	}
+
+	fmt.Println("================================")
+
+	readInput(reader, "Appuyez sur Entrée pour revenir...")
+}
+
+func exporterAnnoncesJSON(
+	client *api.Client,
+	reader *bufio.Reader,
+) {
+
+	fmt.Println("\n===== EXPORTATION JSON =====")
+
+	chemin := readInput(
+		reader,
+		"Nom ou chemin du fichier (Entrée pour annonces_export.json) : ",
+	)
+
+	chemin = strings.Trim(chemin, "\"")
+
+	if chemin == "" {
+		chemin = "annonces_export.json"
+	}
+
+	if !strings.EqualFold(filepath.Ext(chemin), ".json") {
+		chemin += ".json"
+	}
+
+	// Vérifier si le fichier existe déjà
+	if info, err := os.Stat(chemin); err == nil {
+
+		if info.IsDir() {
+			fmt.Println("Erreur : le chemin désigne un dossier")
+			return
+		}
+
+		confirmation := strings.ToUpper(
+			readInput(
+				reader,
+				"Le fichier existe déjà. Le remplacer (O/N) : ",
+			),
+		)
+
+		if confirmation != "O" {
+			fmt.Println("Exportation annulée")
+			return
+		}
+
+	} else if !os.IsNotExist(err) {
+		fmt.Println("Erreur :", err)
+		return
+	}
+
+	fmt.Println("Récupération des annonces...")
+
+	// Récupérer toutes les annonces via l'API
+	annonces, err := client.ExportAnnonces()
+
+	if err != nil {
+		fmt.Println("Erreur lors de l'exportation :", err)
+		return
+	}
+
+	if annonces == nil {
+		annonces = []models.AnnonceJSON{}
+	}
+
+	// Convertir les annonces en JSON lisible
+	data, err := json.MarshalIndent(annonces, "", "    ")
+
+	if err != nil {
+		fmt.Println("Erreur de conversion JSON :", err)
+		return
+	}
+
+	// Écrire le fichier
+	err = os.WriteFile(chemin, data, 0600)
+
+	if err != nil {
+		fmt.Println("Impossible de créer le fichier :", err)
+		return
+	}
+
+	// Récupérer le chemin absolu
+	cheminAbsolu, err := filepath.Abs(chemin)
+
+	if err != nil {
+		cheminAbsolu = chemin
+	}
+
+	fmt.Println("\n================================")
+	fmt.Println("       EXPORTATION RÉUSSIE")
+	fmt.Println("================================")
+
+	fmt.Println("Annonces exportées :", len(annonces))
+	fmt.Println("Fichier :", cheminAbsolu)
+	fmt.Println("Taille :", len(data), "octets")
+
+	fmt.Println("================================")
+
+	readInput(reader, "Appuyez sur Entrée pour revenir...")
 }

@@ -148,3 +148,48 @@ func (r *AnnonceRepository) GetAnnoncesPaginated(
 
 	return annonces, nil
 }
+
+func (r *AnnonceRepository) GetAllAnnonces(
+	ctx context.Context,
+) ([]models.Annonce, error) {
+
+	opts := options.Find().
+		SetSort(bson.D{{Key: "_id", Value: 1}})
+
+	cursor, err := r.collection.Find(
+		ctx,
+		bson.M{},
+		opts,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer cursor.Close(ctx)
+
+	annonces := []models.Annonce{}
+
+	if err := cursor.All(ctx, &annonces); err != nil {
+		return nil, err
+	}
+
+	return annonces, nil
+}
+
+func (r *AnnonceRepository) ExistsByReference(
+	ctx context.Context,
+	reference string,
+) (bool, error) {
+
+	count, err := r.collection.CountDocuments(
+		ctx,
+		bson.M{"reference": reference},
+	)
+
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
+}

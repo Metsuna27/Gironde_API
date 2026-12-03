@@ -24,7 +24,7 @@ func RegisterAnnonceRoutes(
 	)
 
 	mux.Handle(
-		"POST /api/annonces", // Route pour créer une annonce, accessible uniquement aux administrateurs
+		"POST /api/annonces",
 		middleware.AuthMiddleware(
 			middleware.RoleMiddleware(models.RoleAdmin)(
 				http.HandlerFunc(annonceHandler.CreateAnnonce),
@@ -50,4 +50,21 @@ func RegisterAnnonceRoutes(
 		),
 	)
 
+	mux.Handle(
+		"POST /api/annonces/import",
+		middleware.AuthMiddleware(
+			middleware.RoleMiddleware(models.RoleAdmin)(
+				http.HandlerFunc(annonceHandler.ImportAnnonces),
+			),
+		),
+	)
+
+	mux.Handle(
+		"GET /api/annonces/export",
+		middleware.AuthMiddleware(
+			middleware.RoleMiddleware(models.RoleAdmin)(
+				http.HandlerFunc(annonceHandler.ExportAnnonces),
+			),
+		),
+	)
 }

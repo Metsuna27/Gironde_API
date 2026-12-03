@@ -283,15 +283,15 @@ func adminMenu(
 
 		case "5":
 			modifierAnnonce(client, reader)
-		
+
 		case "6":
 			supprimerAnnonce(client, reader)
 
 		case "7":
-			fmt.Println("Importation JSON en développement")
+			importerAnnoncesJSON(client, reader)
 
 		case "8":
-			fmt.Println("Exportation JSON en développement")
+			exporterAnnoncesJSON(client, reader)
 
 		case "9":
 			showProfile(client)

@@ -1,0 +1,11 @@
+[
+    {
+        "reference": "CLI-IMPORT-001",
+        "titre": "Maison de test CLI",
+        "description": "Test final import JSON",
+        "ville": "Pessac",
+        "code_postal": "33600",
+        "prix": 280000,
+        "surface": 95
+    }
+]

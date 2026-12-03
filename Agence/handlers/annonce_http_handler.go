@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 
@@ -84,11 +86,9 @@ func (h *AnnonceHTTPHandler) GetAnnonces(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	// 1. Valeurs par défaut
 	page := int64(1)
 	limit := int64(10)
 
-	// 2. Récupérer page depuis l'URL
 	if value := r.URL.Query().Get("page"); value != "" {
 		parsed, err := strconv.ParseInt(value, 10, 64)
 
@@ -103,7 +103,6 @@ func (h *AnnonceHTTPHandler) GetAnnonces(
 		page = parsed
 	}
 
-	// 3. Récupérer limit depuis l'URL
 	if value := r.URL.Query().Get("limit"); value != "" {
 		parsed, err := strconv.ParseInt(value, 10, 64)
 
@@ -177,7 +176,6 @@ func (h *AnnonceHTTPHandler) GetAnnonces(
 		return
 	}
 
-	// 5. Renvoyer une liste vide si aucun résultat
 	if annonces == nil {
 		annonces = []models.Annonce{}
 	}
@@ -189,10 +187,8 @@ func (h *AnnonceHTTPHandler) GetAnnonceByID(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	// Récupérer l'identifiant depuis l'URL
 	id := r.PathValue("id")
 
-	// Convertir l'identifiant en ObjectID MongoDB
 	objectID, err := bson.ObjectIDFromHex(id)
 
 	if err != nil {
@@ -203,7 +199,6 @@ func (h *AnnonceHTTPHandler) GetAnnonceByID(
 		return
 	}
 
-	// Rechercher l'annonce via le Service
 	annonce, err := h.annonceService.GetAnnonceByID(
 		r.Context(),
 		objectID,
@@ -243,7 +238,6 @@ func (h *AnnonceHTTPHandler) UpdateAnnonceByID(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	// 1. Récupérer l'identifiant depuis l'URL
 	id := r.PathValue("id")
 
 	objectID, err := bson.ObjectIDFromHex(id)
@@ -255,7 +249,6 @@ func (h *AnnonceHTTPHandler) UpdateAnnonceByID(
 		return
 	}
 
-	// 2. Lire les modifications envoyées en JSON
 	var req models.AnnonceUpdate
 
 	decoder := json.NewDecoder(
@@ -271,7 +264,6 @@ func (h *AnnonceHTTPHandler) UpdateAnnonceByID(
 		return
 	}
 
-	// 3. Appeler le Service
 	found, err := h.annonceService.UpdateAnnonceByID(
 		r.Context(),
 		objectID,
@@ -294,7 +286,6 @@ func (h *AnnonceHTTPHandler) UpdateAnnonceByID(
 		return
 	}
 
-	// 4. Vérifier que l'annonce existe
 	if !found {
 		writeJSON(w, http.StatusNotFound, map[string]any{
 			"success": false,
@@ -303,7 +294,6 @@ func (h *AnnonceHTTPHandler) UpdateAnnonceByID(
 		return
 	}
 
-	// 5. Confirmer la modification
 	writeJSON(w, http.StatusOK, map[string]any{
 		"success": true,
 		"message": "Annonce modifiée avec succès",
@@ -314,7 +304,6 @@ func (h *AnnonceHTTPHandler) DeleteAnnonceByID(
 	w http.ResponseWriter,
 	r *http.Request,
 ) {
-	// 1. Récupérer l'identifiant depuis l'URL
 	id := r.PathValue("id")
 
 	objectID, err := bson.ObjectIDFromHex(id)
@@ -326,7 +315,6 @@ func (h *AnnonceHTTPHandler) DeleteAnnonceByID(
 		return
 	}
 
-	// 2. Appeler le Service
 	deleted, err := h.annonceService.DeleteAnnonceByID(
 		r.Context(),
 		objectID,
@@ -340,7 +328,6 @@ func (h *AnnonceHTTPHandler) DeleteAnnonceByID(
 		return
 	}
 
-	// 3. Vérifier si une annonce a été supprimée
 	if !deleted {
 		writeJSON(w, http.StatusNotFound, map[string]any{
 			"success": false,
@@ -349,9 +336,139 @@ func (h *AnnonceHTTPHandler) DeleteAnnonceByID(
 		return
 	}
 
-	// 4. Confirmer la suppression
 	writeJSON(w, http.StatusOK, map[string]any{
 		"success": true,
 		"message": "Annonce supprimée avec succès",
 	})
+}
+
+func (h *AnnonceHTTPHandler) ExportAnnonces(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	annonces, err := h.annonceService.ExportAnnonces(
+		r.Context(),
+	)
+
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{
+			"success": false,
+			"message": "Impossible d'exporter les annonces",
+		})
+		return
+	}
+
+	w.Header().Set(
+		"Content-Disposition",
+		`attachment; filename="annonces_export.json"`,
+	)
+
+	writeJSON(w, http.StatusOK, annonces)
+}
+
+func (h *AnnonceHTTPHandler) ImportAnnonces(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	r.Body = http.MaxBytesReader(
+		w,
+		r.Body,
+		10*1024*1024,
+	)
+
+	body, err := io.ReadAll(r.Body)
+
+	if err != nil {
+
+		var maxBytesError *http.MaxBytesError
+
+		if errors.As(err, &maxBytesError) {
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{
+				"success": false,
+				"message": "Le fichier JSON est trop volumineux",
+			})
+			return
+		}
+
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"success": false,
+			"message": "Impossible de lire le fichier JSON",
+		})
+		return
+	}
+
+	body = bytes.TrimSpace(body)
+
+	if len(body) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"success": false,
+			"message": "Le fichier JSON est vide",
+		})
+		return
+	}
+
+	var annonces []models.AnnonceJSON
+
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.DisallowUnknownFields()
+
+	switch body[0] {
+
+	case '[':
+		err = decoder.Decode(&annonces)
+
+	case '{':
+		var annonce models.AnnonceJSON
+
+		err = decoder.Decode(&annonce)
+
+		if err == nil {
+			annonces = append(annonces, annonce)
+		}
+
+	default:
+		err = errors.New("format JSON invalide")
+	}
+
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"success": false,
+			"message": "Format JSON invalide",
+		})
+		return
+	}
+
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"success": false,
+			"message": "Contenu JSON supplémentaire invalide",
+		})
+		return
+	}
+
+	result, err := h.annonceService.ImportAnnonces(
+		r.Context(),
+		annonces,
+	)
+
+	if errors.Is(err, services.ErrAnnonceInvalide) {
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"success": false,
+			"message": err.Error(),
+		})
+		return
+	}
+
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{
+			"success": false,
+			"message": "L'importation a été interrompue",
+			"result":  result,
+		})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, result)
 }

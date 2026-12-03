@@ -40,3 +40,21 @@ type Place struct {
 	Longitude   float64 `json:"longitude"`
 	Latitude    float64 `json:"latitude"`
 }
+
+type AnnonceJSON struct {
+	Reference   string  `json:"reference"`
+	Titre       string  `json:"titre"`
+	Description string  `json:"description"`
+	Ville       string  `json:"ville"`
+	CodePostal  string  `json:"code_postal"`
+	Prix        int64   `json:"prix"`
+	Surface     float64 `json:"surface"`
+}
+
+type ImportResult struct {
+	Total    int      `json:"total"`
+	Imported int      `json:"imported"`
+	Skipped  int      `json:"skipped"`
+	Failed   int      `json:"failed"`
+	Errors   []string `json:"errors"`
+}
