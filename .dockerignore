@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+
+# Variables sensibles
+.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# Environnements Python
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+
+# Node.js
+**/node_modules
+
+# Fichiers IDE
+.vscode
+.idea
+
+# Binaires et logs
+**/*.exe
+**/*.log
+
+# Fichiers JSON de test
+Agence/testexp.json
+Agence/test_import.json
+Agence/annonces_export.json

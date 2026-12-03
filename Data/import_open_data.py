@@ -12,7 +12,7 @@ from pymongo import MongoClient
 
 EDUCATION_URL = "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-annuaire-education/records"
 STATIONS_URL = "https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/gares-de-voyageurs/records"
-REVERSE_GEOCODE_URL = "https://api-adresse.data.gouv.fr/reverse/"
+REVERSE_GEOCODE_URL = "https://data.geopf.fr/geocodage/reverse"
 TOWN_HALLS_URL = "https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records"
 DEPARTMENT = "33"
 
